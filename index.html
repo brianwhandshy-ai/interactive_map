@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta LevelUp National Expansion × HUD Communities</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #003366; --gold: #D4A843; --teal: #0F4C6B;
+    --c1: #DC2626;   /* First cohort - red/urgent */
+    --c2: #0866FF;   /* Active construction - blue */
+    --c3: #059669;   /* Operational - green */
+    --text: #1F2937; --muted: #6B7280; --border: #E5E7EB; --bg: #F8FAFC;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+
+  .header {
+    background: var(--navy); padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 18px; color: #fff; }
+  .header p { font-size: 11px; color: #AACCEE; margin-top: 3px; }
+  .header-badge {
+    background: var(--gold); color: var(--navy);
+    font-size: 11px; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; white-space: nowrap;
+  }
+
+  .layout { display: flex; flex: 1; overflow: hidden; }
+  #map { flex: 1; }
+
+  .sidebar {
+    width: 340px; background: #fff; border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+  }
+
+  /* Legend */
+  .legend { padding: 16px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .legend h2 { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+  .legend-row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; font-size: 12px; }
+  .leg-dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; }
+  .leg-count { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  /* Filter tabs */
+  .filters { padding: 10px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 12px; border: 1.5px solid var(--border);
+    background: #fff; cursor: pointer; letter-spacing: 0.02em;
+    transition: all 0.15s; color: var(--text);
+  }
+  .filter-btn.active { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .filter-btn:hover:not(.active) { border-color: var(--navy); }
+
+  /* Site list */
+  .site-list { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .site-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 10px; border-radius: 8px;
+    cursor: pointer; transition: background 0.12s; margin-bottom: 4px;
+  }
+  .site-item:hover { background: #F3F4F6; }
+  .site-item.active { background: #EEF2FF; }
+  .site-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .site-info h3 { font-size: 12px; font-weight: 600; color: var(--navy); line-height: 1.3; }
+  .site-info p { font-size: 11px; color: var(--muted); margin-top: 1px; line-height: 1.3; }
+  .site-tag { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 8px; margin-left: auto; flex-shrink: 0; }
+
+  /* Stats bar */
+  .stats-bar {
+    padding: 12px 18px; background: var(--navy);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 3px solid var(--gold); flex-shrink: 0;
+  }
+  .stat { text-align: center; }
+  .stat .v { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--gold); display: block; }
+  .stat .l { font-size: 9px; color: #AACCEE; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 1px; display: block; line-height: 1.3; }
+
+  .leg-ring { width: 16px; height: 16px; border-radius: 50%; border: 2px dashed; flex-shrink: 0; background: transparent; }
+  .leg-rect { width: 14px; height: 14px; border-radius: 50%; background: #D4A843; flex-shrink: 0; }
+  .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-family: 'DM Sans', sans-serif; }
+  .leaflet-popup-content { margin: 0; padding: 0; min-width: 220px; }
+  .ph { padding: 10px 14px; border-radius: 10px 10px 0 0; }
+  .ph h3 { color: #fff; font-size: 13px; font-weight: 600; }
+  .ph p { color: rgba(255,255,255,0.75); font-size: 11px; margin-top: 2px; }
+  .pb { padding: 10px 14px; }
+  .pr { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #F3F4F6; font-size: 11px; }
+  .pr:last-child { border: none; }
+  .pr .pk { color: var(--muted); }
+  .pr .pv { font-weight: 500; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Meta LevelUp — National Expansion × HUD Communities</h1>
+    <p>All US Meta Data Center Sites — Graduate Deployment Potential as LevelUp Scales Beyond Ohio & Indiana</p>
+  </div>
+  <div class="header-badge">Pre-Decisional · FPM Internal</div>
+</div>
+
+<div class="layout">
+  <div id="map"></div>
+
+  <div class="sidebar">
+    <div class="legend">
+      <h2>Site Status</h2>
+      <div class="legend-row">
+        <div class="leg-dot" style="background:var(--c1);"></div>
+        <span>First Cohort — Ohio & Indiana (Summer 2026)</span>
+        <span class="leg-count">5 sites</span>
+      </div>
+      <div class="legend-row">
+        <div class="leg-dot" style="background:var(--c2);"></div>
+        <span>Active Construction — Priority Expansion</span>
+        <span class="leg-count">10 sites</span>
+      </div>
+      <div class="legend-row">
+        <div class="leg-dot" style="background:var(--c3);"></div>
+        <span>Operational — Future LevelUp Cohorts</span>
+        <span class="leg-count">11 sites</span>
+      </div>
+      <div class="legend-row">
+        <div class="leg-ring" style="border-color:#6B7280;"></div>
+        <span>10-Mile Service Radius</span>
+      </div>
+      <div class="legend-row">
+        <div class="leg-rect"></div>
+        <span>HUD QCT / Distressed Community</span>
+      </div>
+      <div style="font-size:10px;color:#9CA3AF;margin-top:6px;line-height:1.4;">Note: Sites shown are Meta construction locations where LevelUp graduates are deployed — not confirmed training center addresses.</div>
+      <button class="filter-btn active" onclick="filterSites('all', this)">All Sites</button>
+      <button class="filter-btn" onclick="filterSites('first', this)">First Cohort</button>
+      <button class="filter-btn" onclick="filterSites('construction', this)">Under Construction</button>
+      <button class="filter-btn" onclick="filterSites('operational', this)">Operational</button>
+    </div>
+
+    <div class="site-list" id="siteList"></div>
+
+    <div class="stats-bar">
+      <div class="stat"><span class="v">26</span><span class="l">Total US<br>Sites</span></div>
+      <div class="stat"><span class="v">15</span><span class="l">States<br>Covered</span></div>
+      <div class="stat"><span class="v">$50B+</span><span class="l">Total US<br>Investment</span></div>
+      <div class="stat"><span class="v">30K+</span><span class="l">Trade Jobs<br>Since 2010</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIRST = 'first', CONSTRUCTION = 'construction', OPERATIONAL = 'operational';
+const C = { [FIRST]: '#DC2626', [CONSTRUCTION]: '#0866FF', [OPERATIONAL]: '#059669' };
+const LABEL = { [FIRST]: 'First Cohort', [CONSTRUCTION]: 'Under Construction', [OPERATIONAL]: 'Operational' };
+
+const sites = [
+  // ── FIRST COHORT ──────────────────────────────────────────────────
+  { id:1,  name:"New Albany (Prometheus)", city:"Columbus, OH", state:"OH", lat:40.0828, lng:-82.7924, status:FIRST, invest:"$1.5B+", jobs:"800+", hud:"Franklin Co. QCTs; Columbus Metro HHA" },
+  { id:2,  name:"Middleton Twp (Bowling Green)", city:"Wood County, OH", state:"OH", lat:41.3828, lng:-83.6524, status:FIRST, invest:"$800M", jobs:"~500", hud:"Toledo Lucas Co. QCTs; Toledo MHA" },
+  { id:3,  name:"Eastern Lucas County", city:"Toledo, OH", state:"OH", lat:41.6638, lng:-83.455, status:FIRST, invest:"TBD", jobs:"TBD", hud:"Toledo East Side QCTs; high HCV density" },
+  { id:4,  name:"Lebanon (LEAP Campus)", city:"Boone County, IN", state:"IN", lat:40.0481, lng:-86.4686, status:FIRST, invest:"$10B+", jobs:"4,000+", hud:"Indianapolis west side QCTs; IndyHousing" },
+  { id:5,  name:"Jeffersonville", city:"Clark County, IN", state:"IN", lat:38.2773, lng:-85.7372, status:FIRST, invest:"$800M+", jobs:"1,250", hud:"Louisville KY/Clark Co. QCTs; cross-state" },
+
+  // ── ACTIVE CONSTRUCTION ───────────────────────────────────────────
+  { id:6,  name:"Montgomery", city:"Montgomery, AL", state:"AL", lat:32.3792, lng:-86.3077, status:CONSTRUCTION, invest:"$1.5B+", jobs:"1,000+", hud:"Montgomery QCTs; extensive public housing" },
+  { id:7,  name:"Richland Parish (Hyperion)", city:"Richland Parish, LA", state:"LA", lat:32.2774, lng:-91.7532, status:CONSTRUCTION, invest:"$10B+", jobs:"5,000+", hud:"Rural Louisiana QCTs; Monroe HUD field office" },
+  { id:8,  name:"Rosemount", city:"Rosemount, MN", state:"MN", lat:44.7441, lng:-93.0691, status:CONSTRUCTION, invest:"$800M+", jobs:"1,000", hud:"Dakota Co.; Minneapolis HCV spillover" },
+  { id:9,  name:"El Paso", city:"El Paso, TX", state:"TX", lat:31.7619, lng:-106.485, status:CONSTRUCTION, invest:"$1.5B+", jobs:"1,000+", hud:"El Paso QCTs; El Paso HHA public housing" },
+  { id:10, name:"Aiken", city:"Aiken County, SC", state:"SC", lat:33.5604, lng:-81.7298, status:CONSTRUCTION, invest:"$800M+", jobs:"1,200+", hud:"Aiken/Augusta GA cross-border QCTs" },
+  { id:11, name:"Mesa", city:"Mesa, AZ", state:"AZ", lat:33.4152, lng:-111.8315, status:CONSTRUCTION, invest:"$1B+", jobs:"2,000", hud:"South Mesa QCTs; Maricopa Co. HCV" },
+  { id:12, name:"Beaver Dam", city:"Dodge County, WI", state:"WI", lat:43.4572, lng:-88.8373, status:CONSTRUCTION, invest:"$1B+", jobs:"1,000", hud:"Milwaukee metro QCTs within reach" },
+  { id:13, name:"Kuna", city:"Ada County, ID", state:"ID", lat:43.4927, lng:-116.42, status:CONSTRUCTION, invest:"$800M+", jobs:"1,000", hud:"Boise metro Section 8 population" },
+  { id:14, name:"Tulsa", city:"Tulsa, OK", state:"OK", lat:36.154, lng:-95.9928, status:CONSTRUCTION, invest:"$1B+", jobs:"1,000", hud:"North Tulsa QCTs; Tulsa HHA public housing" },
+  { id:15, name:"Cheyenne", city:"Laramie County, WY", state:"WY", lat:41.14, lng:-104.8202, status:CONSTRUCTION, invest:"$800M+", jobs:"1,000+", hud:"Cheyenne HCV; rural WY QCTs" },
+
+  // ── OPERATIONAL ───────────────────────────────────────────────────
+  { id:16, name:"Huntsville", city:"Huntsville, AL", state:"AL", lat:34.7304, lng:-86.5861, status:OPERATIONAL, invest:"$1.5B+", jobs:"300+", hud:"North Huntsville QCTs; Huntsville HA" },
+  { id:17, name:"Stanton Springs", city:"Newton County, GA", state:"GA", lat:33.7192, lng:-83.7035, status:OPERATIONAL, invest:"$1.5B+", jobs:"200+", hud:"Atlanta exurban QCTs; ATL HCV spillover" },
+  { id:18, name:"DeKalb", city:"DeKalb County, IL", state:"IL", lat:41.9289, lng:-88.7498, status:OPERATIONAL, invest:"$1B+", jobs:"200+", hud:"Chicago exurban HCV; Kane/DeKalb Co. QCTs" },
+  { id:19, name:"Altoona", city:"Polk County, IA", state:"IA", lat:41.6469, lng:-93.4699, status:OPERATIONAL, invest:"$2.5B+", jobs:"400+", hud:"Des Moines QCTs; Iowa Workforce Development" },
+  { id:20, name:"Kansas City", city:"Kansas City, MO", state:"MO", lat:39.1031, lng:-94.57, status:OPERATIONAL, invest:"$1B+", jobs:"100+", hud:"KCMO east side QCTs; KC HA public housing" },
+  { id:21, name:"Sarpy County", city:"Sarpy County, NE", state:"NE", lat:41.0886, lng:-96.0687, status:OPERATIONAL, invest:"$2.5B+", jobs:"300+", hud:"Omaha south side QCTs; OHA" },
+  { id:22, name:"Los Lunas", city:"Valencia County, NM", state:"NM", lat:34.8067, lng:-106.7322, status:OPERATIONAL, invest:"$2B+", jobs:"100+", hud:"Albuquerque QCTs; Valencia Co. rural" },
+  { id:23, name:"Prineville", city:"Crook County, OR", state:"OR", lat:44.2996, lng:-120.8346, status:OPERATIONAL, invest:"$2B+", jobs:"350+", hud:"Central OR HCV; Bend metro spillover" },
+  { id:24, name:"Gallatin", city:"Sumner County, TN", state:"TN", lat:36.3889, lng:-86.4469, status:OPERATIONAL, invest:"$1.5B+", jobs:"100+", hud:"Nashville north QCTs; Metro Nashville HA" },
+  { id:25, name:"Fort Worth", city:"Tarrant County, TX", state:"TX", lat:32.7767, lng:-97.3308, status:OPERATIONAL, invest:"$3B+", jobs:"500+", hud:"Fort Worth east/south QCTs; FWHA" },
+  { id:26, name:"Forest City (Granite Falls)", city:"Rutherford County, NC", state:"NC", lat:35.3357, lng:-81.8657, status:OPERATIONAL, invest:"$1B+", jobs:"100+", hud:"Rural NC QCTs; Hickory HCV" },
+];
+
+// ── MAP ───────────────────────────────────────────────────────────────────────
+const map = L.map('map', { center: [38.5, -96], zoom: 4 });
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors', maxZoom: 18,
+}).addTo(map);
+
+// Markers
+let markerMap = {};
+let activeId = null;
+
+function makeIcon(color, label, size = 30) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="
+      width:${size}px;height:${size}px;border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);background:${color};
+      border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.25);
+      display:flex;align-items:center;justify-content:center;">
+      <span style="transform:rotate(45deg);color:#fff;font-size:${size > 25 ? 11 : 9}px;font-weight:700;">${label}</span>
+    </div>`,
+    iconSize: [size, size], iconAnchor: [size/2, size], popupAnchor: [0, -size - 4],
+  });
+}
+
+sites.forEach(s => {
+  const isFirst = s.status === FIRST;
+  const sz = isFirst ? 34 : 26;
+  const m = L.marker([s.lat, s.lng], { icon: makeIcon(C[s.status], s.id, sz) }).addTo(map);
+
+  m.bindPopup(`
+    <div class="leaflet-popup-content">
+      <div class="ph" style="background:${C[s.status]};">
+        <h3>${s.name}</h3>
+        <p>${s.city}</p>
+      </div>
+      <div class="pb">
+        <div class="pr"><span class="pk">Status</span><span class="pv">${LABEL[s.status]}</span></div>
+        <div class="pr"><span class="pk">Investment</span><span class="pv">${s.invest}</span></div>
+        <div class="pr"><span class="pk">Peak trade jobs</span><span class="pv">${s.jobs}</span></div>
+        <div class="pr"><span class="pk">HUD community</span><span class="pv" style="max-width:160px;text-align:right;">${s.hud}</span></div>
+      </div>
+    </div>
+  `, { maxWidth: 280 });
+
+  markerMap[s.id] = { marker: m, site: s, visible: true };
+});
+
+// ── HUD COMMUNITIES ───────────────────────────────────────────────────────────
+const hudCommunities = [
+  // Ohio - Columbus area
+  { name:"Columbus East / Linden", lat:39.9887, lng:-82.9835, site:"New Albany OH" },
+  { name:"Columbus South Side", lat:39.9306, lng:-82.9971, site:"New Albany OH" },
+  // Ohio - Toledo area
+  { name:"Toledo West Side", lat:41.6638, lng:-83.5902, site:"Toledo OH" },
+  { name:"Toledo North", lat:41.6943, lng:-83.5553, site:"Toledo OH" },
+  { name:"Toledo East Side", lat:41.6563, lng:-83.4893, site:"Lucas County OH" },
+  // Indiana - Indianapolis
+  { name:"Indianapolis West Side", lat:39.7684, lng:-86.2220, site:"Lebanon IN" },
+  { name:"Indianapolis East Side", lat:39.7784, lng:-86.0620, site:"Lebanon IN" },
+  // Indiana - Louisville area
+  { name:"New Albany IN", lat:38.2859, lng:-85.8241, site:"Jeffersonville IN" },
+  { name:"Louisville West End KY", lat:38.2359, lng:-85.8141, site:"Jeffersonville IN" },
+  // Alabama
+  { name:"Montgomery West Side", lat:32.3668, lng:-86.3374, site:"Montgomery AL" },
+  { name:"Montgomery North", lat:32.4101, lng:-86.2891, site:"Montgomery AL" },
+  { name:"North Huntsville", lat:34.7489, lng:-86.5861, site:"Huntsville AL" },
+  // Louisiana
+  { name:"Monroe LA", lat:32.5093, lng:-92.1193, site:"Richland Parish LA" },
+  { name:"Delhi LA", lat:32.4574, lng:-91.4932, site:"Richland Parish LA" },
+  // Minnesota
+  { name:"North Minneapolis", lat:44.9963, lng:-93.2638, site:"Rosemount MN" },
+  { name:"St. Paul East Side", lat:44.9537, lng:-93.0900, site:"Rosemount MN" },
+  // Texas - El Paso
+  { name:"El Paso East Side", lat:31.7587, lng:-106.4597, site:"El Paso TX" },
+  { name:"El Paso South", lat:31.6942, lng:-106.3002, site:"El Paso TX" },
+  // Texas - Fort Worth
+  { name:"Fort Worth East Side", lat:32.7391, lng:-97.2681, site:"Fort Worth TX" },
+  { name:"Fort Worth South", lat:32.6985, lng:-97.3225, site:"Fort Worth TX" },
+  // South Carolina / Georgia
+  { name:"Augusta GA", lat:33.4735, lng:-82.0105, site:"Aiken SC" },
+  { name:"North Augusta SC", lat:33.5051, lng:-81.9651, site:"Aiken SC" },
+  // Arizona
+  { name:"South Phoenix", lat:33.3942, lng:-112.0740, site:"Mesa AZ" },
+  { name:"Central Mesa", lat:33.4098, lng:-111.8315, site:"Mesa AZ" },
+  // Wisconsin / Illinois
+  { name:"Milwaukee North Side", lat:43.0731, lng:-87.9668, site:"Beaver Dam WI" },
+  { name:"Elgin IL", lat:42.0354, lng:-88.2814, site:"DeKalb IL" },
+  { name:"Aurora IL", lat:41.7606, lng:-88.3201, site:"DeKalb IL" },
+  // Idaho
+  { name:"Boise South Side", lat:43.5648, lng:-116.2023, site:"Kuna ID" },
+  { name:"Nampa ID", lat:43.5407, lng:-116.5635, site:"Kuna ID" },
+  // Oklahoma
+  { name:"North Tulsa", lat:36.1875, lng:-95.9849, site:"Tulsa OK" },
+  { name:"East Tulsa", lat:36.1389, lng:-95.8914, site:"Tulsa OK" },
+  // Iowa
+  { name:"Des Moines East Side", lat:41.5868, lng:-93.5699, site:"Altoona IA" },
+  { name:"Des Moines South", lat:41.5534, lng:-93.6150, site:"Altoona IA" },
+  // Missouri
+  { name:"KC East Side", lat:39.1031, lng:-94.5186, site:"Kansas City MO" },
+  { name:"Swope Park Area KC", lat:39.0517, lng:-94.5225, site:"Kansas City MO" },
+  // Nebraska
+  { name:"South Omaha", lat:41.2178, lng:-95.9439, site:"Sarpy NE" },
+  { name:"North Omaha", lat:41.2981, lng:-95.9569, site:"Sarpy NE" },
+  // New Mexico
+  { name:"Albuquerque South", lat:35.0282, lng:-106.6509, site:"Los Lunas NM" },
+  { name:"Belen NM", lat:34.6617, lng:-106.7742, site:"Los Lunas NM" },
+  // Tennessee
+  { name:"North Nashville", lat:36.2059, lng:-86.7844, site:"Gallatin TN" },
+  { name:"Bordeaux Nashville", lat:36.2282, lng:-86.8108, site:"Gallatin TN" },
+  // Georgia
+  { name:"Social Circle GA", lat:33.6554, lng:-83.7227, site:"Stanton Springs GA" },
+  { name:"Covington GA", lat:33.5968, lng:-83.8602, site:"Stanton Springs GA" },
+  // North Carolina
+  { name:"Spindale NC", lat:35.3627, lng:-81.9251, site:"Forest City NC" },
+  { name:"Hickory NC", lat:35.7332, lng:-81.3412, site:"Forest City NC" },
+  // Oregon
+  { name:"Bend OR", lat:44.0582, lng:-121.3153, site:"Prineville OR" },
+  // Wyoming
+  { name:"Central Cheyenne", lat:41.1400, lng:-104.8197, site:"Cheyenne WY" },
+];
+
+// ── RADIUS CIRCLES ────────────────────────────────────────────────────────────
+let circleLayer = L.layerGroup().addTo(map);
+let hudLayer = L.layerGroup().addTo(map);
+
+function hudIcon() {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:10px;height:10px;border-radius:50%;background:#D4A843;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.2);"></div>`,
+    iconSize: [10, 10], iconAnchor: [5, 5],
+  });
+}
+
+function drawOverlays(filter) {
+  circleLayer.clearLayers();
+  hudLayer.clearLayers();
+
+  const visibleSites = filter === 'all' ? sites : sites.filter(s => s.status === filter);
+  const visibleIds = new Set(visibleSites.map(s => s.id));
+
+  visibleSites.forEach(s => {
+    L.circle([s.lat, s.lng], {
+      radius: 16093, color: C[s.status], fillColor: C[s.status],
+      fillOpacity: 0.06, weight: 1.5, dashArray: "6 4",
+    }).addTo(circleLayer);
+  });
+
+  // Show HUD communities near visible sites
+  // Simple proximity check — show if within ~120km of any visible site
+  hudCommunities.forEach(h => {
+    const nearVisible = visibleSites.some(s => {
+      const dLat = Math.abs(s.lat - h.lat);
+      const dLng = Math.abs(s.lng - h.lng);
+      return dLat < 1.5 && dLng < 1.5;
+    });
+    if (nearVisible) {
+      L.marker([h.lat, h.lng], { icon: hudIcon() })
+        .addTo(hudLayer)
+        .bindTooltip(`<strong>${h.name}</strong><br><small>Near ${h.site}</small>`, {
+          direction: 'top', offset: [0, -8],
+        });
+    }
+  });
+}
+
+// Initial draw
+drawOverlays('all');
+
+// Update tooltip style
+const ts = document.createElement('style');
+ts.textContent = `.leaflet-tooltip { font-family: 'DM Sans', sans-serif; font-size: 11px; border-radius: 6px; border: 1px solid #D4A843; padding: 4px 8px; }`;
+document.head.appendChild(ts);
+function buildList(filter) {
+  const list = document.getElementById('siteList');
+  list.innerHTML = '';
+  const filtered = filter === 'all' ? sites : sites.filter(s => s.status === filter);
+  filtered.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'site-item' + (activeId === s.id ? ' active' : '');
+    div.id = `si-${s.id}`;
+    div.innerHTML = `
+      <div class="site-dot" style="background:${C[s.status]};"></div>
+      <div class="site-info">
+        <h3>${s.name}</h3>
+        <p>${s.city} · ${s.invest}</p>
+      </div>
+      <span class="site-tag" style="background:${C[s.status]}20;color:${C[s.status]};">${s.state}</span>
+    `;
+    div.onclick = () => {
+      map.flyTo([s.lat, s.lng], 10, { duration: 1.2 });
+      setTimeout(() => markerMap[s.id].marker.openPopup(), 1300);
+      if (activeId) {
+        const prev = document.getElementById(`si-${activeId}`);
+        if (prev) prev.classList.remove('active');
+      }
+      div.classList.add('active');
+      activeId = s.id;
+    };
+    list.appendChild(div);
+  });
+}
+
+buildList('all');
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function filterSites(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildList(filter);
+  drawOverlays(filter);
+
+  sites.forEach(s => {
+    const show = filter === 'all' || s.status === filter;
+    const m = markerMap[s.id].marker;
+    if (show) { map.addLayer(m); markerMap[s.id].visible = true; }
+    else { map.removeLayer(m); markerMap[s.id].visible = false; }
+  });
+
+  if (filter === 'first') map.flyTo([40, -85], 6, { duration: 1 });
+  else map.flyTo([38.5, -96], 4, { duration: 1 });
+}
+</script>
+</body>
+</html>
