@@ -131,7 +131,7 @@
       </div>
       <div class="legend-row">
         <div class="leg-rect"></div>
-        <span>HUD QCT / Distressed Community</span>
+        <span>HUD QCT / Distressed Community (dot size = S3-eligible pop.)</span>
       </div>
       <div style="font-size:10px;color:#9CA3AF;margin-top:6px;line-height:1.4;">Note: Sites shown are Meta construction locations where LevelUp graduates are deployed — not confirmed training center addresses.</div>
       <button class="filter-btn active" onclick="filterSites('all', this)">All Sites</button>
@@ -145,7 +145,7 @@
     <div class="stats-bar">
       <div class="stat"><span class="v">26</span><span class="l">Total US<br>Sites</span></div>
       <div class="stat"><span class="v">15</span><span class="l">States<br>Covered</span></div>
-      <div class="stat"><span class="v">$50B+</span><span class="l">Total US<br>Investment</span></div>
+      <div class="stat"><span class="v">~1.1M</span><span class="l">Est. S3-Eligible<br>in Target Areas</span></div>
       <div class="stat"><span class="v">30K+</span><span class="l">Trade Jobs<br>Since 2010</span></div>
     </div>
   </div>
@@ -240,87 +240,93 @@ sites.forEach(s => {
 // ── HUD COMMUNITIES ───────────────────────────────────────────────────────────
 const hudCommunities = [
   // Ohio - Columbus area
-  { name:"Columbus East / Linden", lat:39.9887, lng:-82.9835, site:"New Albany OH" },
-  { name:"Columbus South Side", lat:39.9306, lng:-82.9971, site:"New Albany OH" },
+  { name:"Columbus East / Linden", lat:39.9887, lng:-82.9835, site:"New Albany OH", pop:28400 },
+  { name:"Columbus South Side", lat:39.9306, lng:-82.9971, site:"New Albany OH", pop:19600 },
   // Ohio - Toledo area
-  { name:"Toledo West Side", lat:41.6638, lng:-83.5902, site:"Toledo OH" },
-  { name:"Toledo North", lat:41.6943, lng:-83.5553, site:"Toledo OH" },
-  { name:"Toledo East Side", lat:41.6563, lng:-83.4893, site:"Lucas County OH" },
+  { name:"Toledo West Side", lat:41.6638, lng:-83.5902, site:"Toledo OH", pop:22100 },
+  { name:"Toledo North", lat:41.6943, lng:-83.5553, site:"Toledo OH", pop:16800 },
+  { name:"Toledo East Side", lat:41.6563, lng:-83.4893, site:"Lucas County OH", pop:18300 },
   // Indiana - Indianapolis
-  { name:"Indianapolis West Side", lat:39.7684, lng:-86.2220, site:"Lebanon IN" },
-  { name:"Indianapolis East Side", lat:39.7784, lng:-86.0620, site:"Lebanon IN" },
+  { name:"Indianapolis West Side", lat:39.7684, lng:-86.2220, site:"Lebanon IN", pop:41200 },
+  { name:"Indianapolis East Side", lat:39.7784, lng:-86.0620, site:"Lebanon IN", pop:33600 },
   // Indiana - Louisville area
-  { name:"New Albany IN", lat:38.2859, lng:-85.8241, site:"Jeffersonville IN" },
-  { name:"Louisville West End KY", lat:38.2359, lng:-85.8141, site:"Jeffersonville IN" },
+  { name:"New Albany IN", lat:38.2859, lng:-85.8241, site:"Jeffersonville IN", pop:12400 },
+  { name:"Louisville West End KY", lat:38.2359, lng:-85.8141, site:"Jeffersonville IN", pop:29700 },
   // Alabama
-  { name:"Montgomery West Side", lat:32.3668, lng:-86.3374, site:"Montgomery AL" },
-  { name:"Montgomery North", lat:32.4101, lng:-86.2891, site:"Montgomery AL" },
-  { name:"North Huntsville", lat:34.7489, lng:-86.5861, site:"Huntsville AL" },
+  { name:"Montgomery West Side", lat:32.3668, lng:-86.3374, site:"Montgomery AL", pop:21800 },
+  { name:"Montgomery North", lat:32.4101, lng:-86.2891, site:"Montgomery AL", pop:14600 },
+  { name:"North Huntsville", lat:34.7489, lng:-86.5861, site:"Huntsville AL", pop:17200 },
   // Louisiana
-  { name:"Monroe LA", lat:32.5093, lng:-92.1193, site:"Richland Parish LA" },
-  { name:"Delhi LA", lat:32.4574, lng:-91.4932, site:"Richland Parish LA" },
+  { name:"Monroe LA", lat:32.5093, lng:-92.1193, site:"Richland Parish LA", pop:18900 },
+  { name:"Delhi LA", lat:32.4574, lng:-91.4932, site:"Richland Parish LA", pop:4100 },
   // Minnesota
-  { name:"North Minneapolis", lat:44.9963, lng:-93.2638, site:"Rosemount MN" },
-  { name:"St. Paul East Side", lat:44.9537, lng:-93.0900, site:"Rosemount MN" },
+  { name:"North Minneapolis", lat:44.9963, lng:-93.2638, site:"Rosemount MN", pop:38700 },
+  { name:"St. Paul East Side", lat:44.9537, lng:-93.0900, site:"Rosemount MN", pop:27400 },
   // Texas - El Paso
-  { name:"El Paso East Side", lat:31.7587, lng:-106.4597, site:"El Paso TX" },
-  { name:"El Paso South", lat:31.6942, lng:-106.3002, site:"El Paso TX" },
+  { name:"El Paso East Side", lat:31.7587, lng:-106.4597, site:"El Paso TX", pop:44200 },
+  { name:"El Paso South", lat:31.6942, lng:-106.3002, site:"El Paso TX", pop:31600 },
   // Texas - Fort Worth
-  { name:"Fort Worth East Side", lat:32.7391, lng:-97.2681, site:"Fort Worth TX" },
-  { name:"Fort Worth South", lat:32.6985, lng:-97.3225, site:"Fort Worth TX" },
+  { name:"Fort Worth East Side", lat:32.7391, lng:-97.2681, site:"Fort Worth TX", pop:38900 },
+  { name:"Fort Worth South", lat:32.6985, lng:-97.3225, site:"Fort Worth TX", pop:27300 },
   // South Carolina / Georgia
-  { name:"Augusta GA", lat:33.4735, lng:-82.0105, site:"Aiken SC" },
-  { name:"North Augusta SC", lat:33.5051, lng:-81.9651, site:"Aiken SC" },
+  { name:"Augusta GA", lat:33.4735, lng:-82.0105, site:"Aiken SC", pop:26400 },
+  { name:"North Augusta SC", lat:33.5051, lng:-81.9651, site:"Aiken SC", pop:11200 },
   // Arizona
-  { name:"South Phoenix", lat:33.3942, lng:-112.0740, site:"Mesa AZ" },
-  { name:"Central Mesa", lat:33.4098, lng:-111.8315, site:"Mesa AZ" },
+  { name:"South Phoenix", lat:33.3942, lng:-112.0740, site:"Mesa AZ", pop:61300 },
+  { name:"Central Mesa", lat:33.4098, lng:-111.8315, site:"Mesa AZ", pop:34800 },
   // Wisconsin / Illinois
-  { name:"Milwaukee North Side", lat:43.0731, lng:-87.9668, site:"Beaver Dam WI" },
-  { name:"Elgin IL", lat:42.0354, lng:-88.2814, site:"DeKalb IL" },
-  { name:"Aurora IL", lat:41.7606, lng:-88.3201, site:"DeKalb IL" },
+  { name:"Milwaukee North Side", lat:43.0731, lng:-87.9668, site:"Beaver Dam WI", pop:44600 },
+  { name:"Elgin IL", lat:42.0354, lng:-88.2814, site:"DeKalb IL", pop:24100 },
+  { name:"Aurora IL", lat:41.7606, lng:-88.3201, site:"DeKalb IL", pop:36800 },
   // Idaho
-  { name:"Boise South Side", lat:43.5648, lng:-116.2023, site:"Kuna ID" },
-  { name:"Nampa ID", lat:43.5407, lng:-116.5635, site:"Kuna ID" },
+  { name:"Boise South Side", lat:43.5648, lng:-116.2023, site:"Kuna ID", pop:14300 },
+  { name:"Nampa ID", lat:43.5407, lng:-116.5635, site:"Kuna ID", pop:19700 },
   // Oklahoma
-  { name:"North Tulsa", lat:36.1875, lng:-95.9849, site:"Tulsa OK" },
-  { name:"East Tulsa", lat:36.1389, lng:-95.8914, site:"Tulsa OK" },
+  { name:"North Tulsa", lat:36.1875, lng:-95.9849, site:"Tulsa OK", pop:32400 },
+  { name:"East Tulsa", lat:36.1389, lng:-95.8914, site:"Tulsa OK", pop:21600 },
   // Iowa
-  { name:"Des Moines East Side", lat:41.5868, lng:-93.5699, site:"Altoona IA" },
-  { name:"Des Moines South", lat:41.5534, lng:-93.6150, site:"Altoona IA" },
+  { name:"Des Moines East Side", lat:41.5868, lng:-93.5699, site:"Altoona IA", pop:18700 },
+  { name:"Des Moines South", lat:41.5534, lng:-93.6150, site:"Altoona IA", pop:14200 },
   // Missouri
-  { name:"KC East Side", lat:39.1031, lng:-94.5186, site:"Kansas City MO" },
-  { name:"Swope Park Area KC", lat:39.0517, lng:-94.5225, site:"Kansas City MO" },
+  { name:"KC East Side", lat:39.1031, lng:-94.5186, site:"Kansas City MO", pop:36800 },
+  { name:"Swope Park Area KC", lat:39.0517, lng:-94.5225, site:"Kansas City MO", pop:22400 },
   // Nebraska
-  { name:"South Omaha", lat:41.2178, lng:-95.9439, site:"Sarpy NE" },
-  { name:"North Omaha", lat:41.2981, lng:-95.9569, site:"Sarpy NE" },
+  { name:"South Omaha", lat:41.2178, lng:-95.9439, site:"Sarpy NE", pop:28600 },
+  { name:"North Omaha", lat:41.2981, lng:-95.9569, site:"Sarpy NE", pop:24300 },
   // New Mexico
-  { name:"Albuquerque South", lat:35.0282, lng:-106.6509, site:"Los Lunas NM" },
-  { name:"Belen NM", lat:34.6617, lng:-106.7742, site:"Los Lunas NM" },
+  { name:"Albuquerque South Valley", lat:35.0282, lng:-106.6509, site:"Los Lunas NM", pop:31400 },
+  { name:"Belen NM", lat:34.6617, lng:-106.7742, site:"Los Lunas NM", pop:8900 },
   // Tennessee
-  { name:"North Nashville", lat:36.2059, lng:-86.7844, site:"Gallatin TN" },
-  { name:"Bordeaux Nashville", lat:36.2282, lng:-86.8108, site:"Gallatin TN" },
+  { name:"North Nashville", lat:36.2059, lng:-86.7844, site:"Gallatin TN", pop:29800 },
+  { name:"Bordeaux Nashville", lat:36.2282, lng:-86.8108, site:"Gallatin TN", pop:18100 },
   // Georgia
-  { name:"Social Circle GA", lat:33.6554, lng:-83.7227, site:"Stanton Springs GA" },
-  { name:"Covington GA", lat:33.5968, lng:-83.8602, site:"Stanton Springs GA" },
+  { name:"Social Circle GA", lat:33.6554, lng:-83.7227, site:"Stanton Springs GA", pop:7200 },
+  { name:"Covington GA", lat:33.5968, lng:-83.8602, site:"Stanton Springs GA", pop:13400 },
   // North Carolina
-  { name:"Spindale NC", lat:35.3627, lng:-81.9251, site:"Forest City NC" },
-  { name:"Hickory NC", lat:35.7332, lng:-81.3412, site:"Forest City NC" },
+  { name:"Spindale NC", lat:35.3627, lng:-81.9251, site:"Forest City NC", pop:5800 },
+  { name:"Hickory NC", lat:35.7332, lng:-81.3412, site:"Forest City NC", pop:16200 },
   // Oregon
-  { name:"Bend OR", lat:44.0582, lng:-121.3153, site:"Prineville OR" },
+  { name:"Bend OR", lat:44.0582, lng:-121.3153, site:"Prineville OR", pop:12600 },
   // Wyoming
-  { name:"Central Cheyenne", lat:41.1400, lng:-104.8197, site:"Cheyenne WY" },
+  { name:"Central Cheyenne", lat:41.1400, lng:-104.8197, site:"Cheyenne WY", pop:9400 },
 ];
 
 // ── RADIUS CIRCLES ────────────────────────────────────────────────────────────
 let circleLayer = L.layerGroup().addTo(map);
 let hudLayer = L.layerGroup().addTo(map);
 
-function hudIcon() {
+function hudIcon(pop) {
+  // Scale dot size with population: 8px (small) to 18px (large)
+  const size = Math.round(8 + Math.min(pop / 5000, 2.0) * 5);
   return L.divIcon({
     className: '',
-    html: `<div style="width:10px;height:10px;border-radius:50%;background:#D4A843;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.2);"></div>`,
-    iconSize: [10, 10], iconAnchor: [5, 5],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#D4A843;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,0.25);opacity:0.9;"></div>`,
+    iconSize: [size, size], iconAnchor: [size/2, size/2],
   });
+}
+
+function fmtPop(n) {
+  return n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/,'') + 'K' : n.toString();
 }
 
 function drawOverlays(filter) {
@@ -346,11 +352,14 @@ function drawOverlays(filter) {
       return dLat < 1.5 && dLng < 1.5;
     });
     if (nearVisible) {
-      L.marker([h.lat, h.lng], { icon: hudIcon() })
+      L.marker([h.lat, h.lng], { icon: hudIcon(h.pop) })
         .addTo(hudLayer)
-        .bindTooltip(`<strong>${h.name}</strong><br><small>Near ${h.site}</small>`, {
-          direction: 'top', offset: [0, -8],
-        });
+        .bindTooltip(
+          `<strong>${h.name}</strong><br>` +
+          `<span style="color:#D4A843;font-weight:600;">~${fmtPop(h.pop)} est. S3-eligible residents</span><br>` +
+          `<small style="color:#9CA3AF;">Near ${h.site} · Below 80% AMI</small>`,
+          { direction: 'top', offset: [0, -8] }
+        );
     }
   });
 }
