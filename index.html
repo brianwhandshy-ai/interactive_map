@@ -790,14 +790,33 @@ svg.leaflet-image-layer.leaflet-interactive path {
   @media (min-width: 768px) {
     .map-footer { right: 340px; }
   }
+
+  .header-stats { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+  .hstat { display: flex; align-items: baseline; gap: 6px; }
+  .hstat-v { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--gold); font-weight: 400; }
+  .hstat-l { font-size: 11px; color: #AACCEE; text-transform: uppercase; letter-spacing: 0.06em; }
+  .hstat-div { width: 1px; height: 24px; background: rgba(255,255,255,0.2); }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <div>
-    <h1>Data Centers × HUD Section 3 Communities</h1>
-    <p>Meta · AWS · Google Cloud — Verified Sources Only</p>
+  <div style="display:flex;align-items:baseline;justify-content:space-between;width:100%;flex-wrap:wrap;gap:16px;">
+    <div>
+      <h1>Data Centers &times; HUD Section 3 Communities</h1>
+      <p style="font-size:11px;color:#AACCEE;margin-top:2px;">Meta &middot; AWS &middot; Google Cloud &mdash; Verified Sources Only</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px;flex-shrink:0;">
+      <div style="text-align:right;">
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:#D4A843;line-height:1;">56</div>
+        <div style="font-size:10px;color:#AACCEE;text-transform:uppercase;letter-spacing:0.06em;">Data Center Sites</div>
+      </div>
+      <div style="width:1px;height:32px;background:rgba(255,255,255,0.2);"></div>
+      <div style="text-align:right;">
+        <div style="font-family:'DM Serif Display',serif;font-size:26px;color:#D4A843;line-height:1;">~2.4M</div>
+        <div style="font-size:10px;color:#AACCEE;text-transform:uppercase;letter-spacing:0.06em;">HUD Persons in Proximity</div>
+      </div>
+    </div>
   </div>
 </div>
 
